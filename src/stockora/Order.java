@@ -5,14 +5,16 @@ import java.util.ArrayList;
 public class Order {
 
     private ArrayList<OrderItem> items;
+    private boolean validated;
 
     public Order() {
         this.items = new ArrayList<>();
+        this.validated = false;
     }
 
-    public void addProduct(Product product, int quantity) {
-        if (quantity > 0) {
-            items.add(new OrderItem(product, quantity));
+    public void addProduct(Product product, Recipe recipe, int quantity) {
+        if (!validated && quantity > 0) {
+            items.add(new OrderItem(product, recipe, quantity));
         }
     }
 
@@ -26,7 +28,42 @@ public class Order {
         return total;
     }
 
+    
+    public boolean validate() {
+        if (validated || items.isEmpty()) {
+            return false;
+        }
+
+        // Check stock availability for the entire order
+        for (OrderItem item : items) {
+            for (RecipeIngredient recipeIngredient : item.getRecipe().getIngredients()) {
+                double required = recipeIngredient.getQuantity() * item.getQuantity();
+
+                if (recipeIngredient.getIngredient().getStock() < required) {
+                    return false;
+                }
+            }
+        }
+
+        // Remove ingredients from stock
+        for (OrderItem item : items) {
+            for (RecipeIngredient recipeIngredient : item.getRecipe().getIngredients()) {
+                double required = recipeIngredient.getQuantity() * item.getQuantity();
+
+                recipeIngredient.getIngredient().removeStock(required);
+            }
+        }
+
+        validated = true;
+        return true;
+    }
+
+
     public ArrayList<OrderItem> getItems() {
         return items;
+    }
+
+    public boolean isValidated() {
+        return validated;
     }
 }
