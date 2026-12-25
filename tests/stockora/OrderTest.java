@@ -57,4 +57,49 @@ public class OrderTest {
         assertEquals(1, meat.getStock());
         assertFalse(order.isValidated());
     }
-}
+
+
+    @Test
+    void testOrderWithSharedIngredientAndInsufficientStock() {
+        Ingredient cheese = new Ingredient("Cheese", "g", 5, 1);
+
+        Product burger = new Product("Burger", 8.50);
+        Product sandwich = new Product("Sandwich", 6.00);
+
+        Recipe burgerRecipe = new Recipe(burger);
+        burgerRecipe.addIngredient(cheese, 4);
+
+        Recipe sandwichRecipe = new Recipe(sandwich);
+        sandwichRecipe.addIngredient(cheese, 4);
+
+        Order order = new Order();
+        order.addProduct(burger, burgerRecipe, 1);
+        order.addProduct(sandwich, sandwichRecipe, 1);
+
+        assertFalse(order.validate());
+        assertEquals(5, cheese.getStock());
+        assertFalse(order.isValidated());
+    }
+
+    @Test
+    void testOrderWithSharedIngredientAndSufficientStock() {
+        Ingredient cheese = new Ingredient("Cheese", "g", 10, 1);
+
+        Product burger = new Product("Burger", 8.50);
+        Product sandwich = new Product("Sandwich", 6.00);
+
+        Recipe burgerRecipe = new Recipe(burger);
+        burgerRecipe.addIngredient(cheese, 4);
+
+        Recipe sandwichRecipe = new Recipe(sandwich);
+        sandwichRecipe.addIngredient(cheese, 4);
+
+        Order order = new Order();
+        order.addProduct(burger, burgerRecipe, 1);
+        order.addProduct(sandwich, sandwichRecipe, 1);
+
+        assertTrue(order.validate());
+        assertEquals(2, cheese.getStock());
+        assertTrue(order.isValidated());
+    }
+}   
