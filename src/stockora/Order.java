@@ -28,24 +28,35 @@ public class Order {
         return total;
     }
 
-    
+    private double getRequiredQuantity(Ingredient ingredient) {
+        double total = 0;
+
+        for (OrderItem item : items) {
+            for (RecipeIngredient recipeIngredient : item.getRecipe().getIngredients()) {
+                if (recipeIngredient.getIngredient() == ingredient) {
+                    total += recipeIngredient.getQuantity() * item.getQuantity();
+                }
+            }
+        }
+
+        return total;
+    }
+
     public boolean validate() {
         if (validated || items.isEmpty()) {
             return false;
         }
 
-        // Check stock availability for the entire order
         for (OrderItem item : items) {
             for (RecipeIngredient recipeIngredient : item.getRecipe().getIngredients()) {
-                double required = recipeIngredient.getQuantity() * item.getQuantity();
+                Ingredient ingredient = recipeIngredient.getIngredient();
 
-                if (recipeIngredient.getIngredient().getStock() < required) {
+                if (ingredient.getStock() < getRequiredQuantity(ingredient)) {
                     return false;
                 }
             }
         }
 
-        // Remove ingredients from stock
         for (OrderItem item : items) {
             for (RecipeIngredient recipeIngredient : item.getRecipe().getIngredients()) {
                 double required = recipeIngredient.getQuantity() * item.getQuantity();
@@ -57,7 +68,6 @@ public class Order {
         validated = true;
         return true;
     }
-
 
     public ArrayList<OrderItem> getItems() {
         return items;
