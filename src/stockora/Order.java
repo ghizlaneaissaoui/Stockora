@@ -1,19 +1,22 @@
 package stockora;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 public class Order {
 
     private ArrayList<OrderItem> items;
-    private boolean validated;
+    private OrderStatus status;
+    private LocalDateTime createdAt;
 
     public Order() {
         this.items = new ArrayList<>();
-        this.validated = false;
+        this.status = OrderStatus.PENDING;
+        this.createdAt = LocalDateTime.now();
     }
 
     public void addProduct(Product product, Recipe recipe, int quantity) {
-        if (!validated && quantity > 0) {
+        if (status == OrderStatus.PENDING && quantity > 0) {
             items.add(new OrderItem(product, recipe, quantity));
         }
     }
@@ -43,8 +46,14 @@ public class Order {
     }
 
     public boolean validate() {
-        if (validated || items.isEmpty()) {
+        if (status != OrderStatus.PENDING || items.isEmpty()) {
             return false;
+        }
+
+        for (OrderItem item : items) {
+            if (item.getRecipe() == null) {
+                return false;
+            }
         }
 
         for (OrderItem item : items) {
@@ -60,12 +69,29 @@ public class Order {
         for (OrderItem item : items) {
             for (RecipeIngredient recipeIngredient : item.getRecipe().getIngredients()) {
                 double required = recipeIngredient.getQuantity() * item.getQuantity();
-
                 recipeIngredient.getIngredient().removeStock(required);
             }
         }
 
-        validated = true;
+        status = OrderStatus.VALIDATED;
+        return true;
+    }
+
+    public boolean cancel() {
+        if (status == OrderStatus.CANCELLED) {
+            return false;
+        }
+
+        if (status == OrderStatus.VALIDATED) {
+            for (OrderItem item : items) {
+                for (RecipeIngredient recipeIngredient : item.getRecipe().getIngredients()) {
+                    double quantity = recipeIngredient.getQuantity() * item.getQuantity();
+                    recipeIngredient.getIngredient().addStock(quantity);
+                }
+            }
+        }
+
+        status = OrderStatus.CANCELLED;
         return true;
     }
 
@@ -73,7 +99,15 @@ public class Order {
         return items;
     }
 
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
     public boolean isValidated() {
-        return validated;
+        return status == OrderStatus.VALIDATED;
     }
 }
