@@ -102,4 +102,72 @@ public class OrderTest {
         assertEquals(2, cheese.getStock());
         assertTrue(order.isValidated());
     }
+
+    @Test
+    void testOrderStatus() {
+        Order order = new Order();
+
+        assertEquals(OrderStatus.PENDING, order.getStatus());
+        assertTrue(order.getCreatedAt() != null);
+    }
+
+    @Test
+    void testCancelValidatedOrder() {
+        Product burger = new Product("Burger", 8.50);
+        Ingredient bread = new Ingredient("Bread", "piece", 10, 2);
+
+        Recipe recipe = new Recipe(burger);
+        recipe.addIngredient(bread, 2);
+
+        Order order = new Order();
+        order.addProduct(burger, recipe, 2);
+
+        assertTrue(order.validate());
+        assertEquals(6, bread.getStock());
+
+        assertTrue(order.cancel());
+        assertEquals(10, bread.getStock());
+        assertEquals(OrderStatus.CANCELLED, order.getStatus());
+    }
+
+    @Test
+    void testCannotValidateCancelledOrder() {
+        Product burger = new Product("Burger", 8.50);
+        Ingredient bread = new Ingredient("Bread", "piece", 10, 2);
+
+        Recipe recipe = new Recipe(burger);
+        recipe.addIngredient(bread, 2);
+
+        Order order = new Order();
+        order.addProduct(burger, recipe, 1);
+
+        assertTrue(order.cancel());
+        assertFalse(order.validate());
+        assertEquals(10, bread.getStock());
+    }
+
+    @Test
+    void testCannotCancelOrderTwice() {
+        Order order = new Order();
+
+        assertTrue(order.cancel());
+        assertFalse(order.cancel());
+    }
+
+    @Test
+    void testCannotValidateOrderTwice() {
+        Product burger = new Product("Burger", 8.50);
+        Ingredient bread = new Ingredient("Bread", "piece", 10, 2);
+
+        Recipe recipe = new Recipe(burger);
+        recipe.addIngredient(bread, 2);
+
+        Order order = new Order();
+        order.addProduct(burger, recipe, 1);
+
+        assertTrue(order.validate());
+        assertFalse(order.validate());
+        assertEquals(8, bread.getStock());
+    }
+
 }   
