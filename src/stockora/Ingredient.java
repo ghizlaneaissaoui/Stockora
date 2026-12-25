@@ -16,13 +16,13 @@ public class Ingredient {
 
     public void addStock(double quantity) {
         if (quantity > 0) {
-            stock = stock + quantity;
+            stock += quantity;
         }
     }
 
     public void removeStock(double quantity) {
         if (quantity > 0 && quantity <= stock) {
-            stock = stock - quantity;
+            stock -= quantity;
         }
     }
 
@@ -34,7 +34,15 @@ public class Ingredient {
         return name;
     }
 
+    public String getUnit() {
+        return unit;
+    }
+
     public double getStock() {
         return stock;
+    }
+
+    public double getMinStock() {
+        return minStock;
     }
 }
